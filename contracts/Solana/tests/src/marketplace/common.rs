@@ -153,11 +153,13 @@ pub fn send(
         signers,
         svm.latest_blockhash(),
     );
-    svm.send_transaction(tx).map(|_| ()).map_err(|e| format!("{:?}", e.err))
+    svm.send_transaction(tx)
+        .map(|_| ())
+        .map_err(|e| format!("{:?}", e.err))
 }
 
-use spl_associated_token_account::get_associated_token_address;
 use solana_sdk::program_pack::Pack;
+use spl_associated_token_account::get_associated_token_address;
 
 /// Creates an SPL mint (decimals 6) and mints `amount` to `owner`'s ATA.
 pub fn create_mint_and_fund(

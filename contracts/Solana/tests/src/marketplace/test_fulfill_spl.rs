@@ -1,4 +1,4 @@
-use crate::common::*;
+use super::common::*;
 use anchor_lang::{AccountDeserialize, InstructionData, ToAccountMetas};
 use medialane_marketplace::{Order, OrderStatus, Side};
 use mpl_core::programs::MPL_CORE_ID;
@@ -60,22 +60,43 @@ fn fulfill_spl_listing_splits_tokens_with_capped_royalty() {
     svm.airdrop(&seller.pubkey(), 10_000_000_000).unwrap();
     svm.airdrop(&buyer.pubkey(), 10_000_000_000).unwrap();
     // 20% plugin royalty, capped by the signed 10%.
-    let (collection, asset) =
-        create_core_asset(&mut svm, &seller, &seller.pubkey(), &royalty_creator.pubkey(), 2000);
+    let (collection, asset) = create_core_asset(
+        &mut svm,
+        &seller,
+        &seller.pubkey(),
+        &royalty_creator.pubkey(),
+        2000,
+    );
     let (mint, buyer_ata) = create_mint_and_fund(&mut svm, &buyer, &buyer.pubkey(), 100_000_000);
     let seller_ata = ensure_ata(&mut svm, &buyer, &seller.pubkey(), &mint);
     let creator_ata = ensure_ata(&mut svm, &buyer, &royalty_creator.pubkey(), &mint);
 
     let t = now(&svm);
     let ix = register_ix(
-        &seller.pubkey(), &asset, &collection, 1, Side::Listing, Some(mint),
-        10_000_000, 1000, t, 0, 0,
+        &seller.pubkey(),
+        &asset,
+        &collection,
+        1,
+        Side::Listing,
+        Some(mint),
+        10_000_000,
+        1000,
+        t,
+        0,
+        0,
     );
     send(&mut svm, &seller, &[&seller], &[ix]).unwrap();
 
     let fill = fulfill_spl_ix(
-        &buyer.pubkey(), &seller.pubkey(), 1, &asset, &collection, &mint,
-        &buyer_ata, &seller_ata, &[creator_ata],
+        &buyer.pubkey(),
+        &seller.pubkey(),
+        1,
+        &asset,
+        &collection,
+        &mint,
+        &buyer_ata,
+        &seller_ata,
+        &[creator_ata],
     );
     send(&mut svm, &buyer, &[&buyer], &[fill]).unwrap();
 
@@ -94,23 +115,50 @@ fn fulfill_spl_bid_with_delegation() {
     let royalty_creator = Keypair::new();
     svm.airdrop(&seller.pubkey(), 10_000_000_000).unwrap();
     svm.airdrop(&bidder.pubkey(), 10_000_000_000).unwrap();
-    let (collection, asset) =
-        create_core_asset(&mut svm, &seller, &seller.pubkey(), &royalty_creator.pubkey(), 500);
+    let (collection, asset) = create_core_asset(
+        &mut svm,
+        &seller,
+        &seller.pubkey(),
+        &royalty_creator.pubkey(),
+        500,
+    );
     let (mint, bidder_ata) = create_mint_and_fund(&mut svm, &bidder, &bidder.pubkey(), 100_000_000);
     let seller_ata = ensure_ata(&mut svm, &bidder, &seller.pubkey(), &mint);
     let creator_ata = ensure_ata(&mut svm, &bidder, &royalty_creator.pubkey(), &mint);
 
     let t = now(&svm);
     let ix = register_ix(
-        &bidder.pubkey(), &asset, &collection, 3, Side::Bid, Some(mint),
-        10_000_000, 1000, t, 0, 0,
+        &bidder.pubkey(),
+        &asset,
+        &collection,
+        3,
+        Side::Bid,
+        Some(mint),
+        10_000_000,
+        1000,
+        t,
+        0,
+        0,
     );
     send(&mut svm, &bidder, &[&bidder], &[ix]).unwrap();
-    approve_delegate(&mut svm, &bidder, &bidder_ata, &settlement_pda(), 10_000_000);
+    approve_delegate(
+        &mut svm,
+        &bidder,
+        &bidder_ata,
+        &settlement_pda(),
+        10_000_000,
+    );
 
     let fill = fulfill_spl_ix(
-        &seller.pubkey(), &bidder.pubkey(), 3, &asset, &collection, &mint,
-        &seller_ata, &bidder_ata, &[creator_ata],
+        &seller.pubkey(),
+        &bidder.pubkey(),
+        3,
+        &asset,
+        &collection,
+        &mint,
+        &seller_ata,
+        &bidder_ata,
+        &[creator_ata],
     );
     send(&mut svm, &seller, &[&seller], &[fill]).unwrap();
 
@@ -119,7 +167,11 @@ fn fulfill_spl_bid_with_delegation() {
     let parsed = mpl_core::Asset::from_bytes(&svm.get_account(&asset).unwrap().data).unwrap();
     assert_eq!(parsed.base.owner, bidder.pubkey());
     let order = Order::try_deserialize(
-        &mut svm.get_account(&order_pda(&bidder.pubkey(), 3)).unwrap().data.as_slice(),
+        &mut svm
+            .get_account(&order_pda(&bidder.pubkey(), 3))
+            .unwrap()
+            .data
+            .as_slice(),
     )
     .unwrap();
     assert_eq!(order.status, OrderStatus::Filled);
@@ -133,26 +185,47 @@ fn fulfill_spl_bid_without_approval_fails_atomically() {
     let rc = Keypair::new();
     svm.airdrop(&seller.pubkey(), 10_000_000_000).unwrap();
     svm.airdrop(&bidder.pubkey(), 10_000_000_000).unwrap();
-    let (collection, asset) = create_core_asset(&mut svm, &seller, &seller.pubkey(), &rc.pubkey(), 0);
+    let (collection, asset) =
+        create_core_asset(&mut svm, &seller, &seller.pubkey(), &rc.pubkey(), 0);
     let (mint, bidder_ata) = create_mint_and_fund(&mut svm, &bidder, &bidder.pubkey(), 100_000_000);
     let seller_ata = ensure_ata(&mut svm, &bidder, &seller.pubkey(), &mint);
 
     let t = now(&svm);
     let ix = register_ix(
-        &bidder.pubkey(), &asset, &collection, 3, Side::Bid, Some(mint),
-        10_000_000, 0, t, 0, 0,
+        &bidder.pubkey(),
+        &asset,
+        &collection,
+        3,
+        Side::Bid,
+        Some(mint),
+        10_000_000,
+        0,
+        t,
+        0,
+        0,
     );
     send(&mut svm, &bidder, &[&bidder], &[ix]).unwrap();
     // No approve_delegate call.
     let fill = fulfill_spl_ix(
-        &seller.pubkey(), &bidder.pubkey(), 3, &asset, &collection, &mint,
-        &seller_ata, &bidder_ata, &[],
+        &seller.pubkey(),
+        &bidder.pubkey(),
+        3,
+        &asset,
+        &collection,
+        &mint,
+        &seller_ata,
+        &bidder_ata,
+        &[],
     );
     let err = send(&mut svm, &seller, &[&seller], &[fill]).unwrap_err();
     assert!(!err.is_empty());
     // Order remains open; the asset never moved.
     let order = Order::try_deserialize(
-        &mut svm.get_account(&order_pda(&bidder.pubkey(), 3)).unwrap().data.as_slice(),
+        &mut svm
+            .get_account(&order_pda(&bidder.pubkey(), 3))
+            .unwrap()
+            .data
+            .as_slice(),
     )
     .unwrap();
     assert_eq!(order.status, OrderStatus::Created);
@@ -169,22 +242,46 @@ fn fulfill_spl_wrong_creator_token_rejected() {
     let impostor = Keypair::new();
     svm.airdrop(&seller.pubkey(), 10_000_000_000).unwrap();
     svm.airdrop(&buyer.pubkey(), 10_000_000_000).unwrap();
-    let (collection, asset) =
-        create_core_asset(&mut svm, &seller, &seller.pubkey(), &royalty_creator.pubkey(), 500);
+    let (collection, asset) = create_core_asset(
+        &mut svm,
+        &seller,
+        &seller.pubkey(),
+        &royalty_creator.pubkey(),
+        500,
+    );
     let (mint, buyer_ata) = create_mint_and_fund(&mut svm, &buyer, &buyer.pubkey(), 100_000_000);
     let seller_ata = ensure_ata(&mut svm, &buyer, &seller.pubkey(), &mint);
     let impostor_ata = ensure_ata(&mut svm, &buyer, &impostor.pubkey(), &mint);
 
     let t = now(&svm);
     let ix = register_ix(
-        &seller.pubkey(), &asset, &collection, 1, Side::Listing, Some(mint),
-        10_000_000, 1000, t, 0, 0,
+        &seller.pubkey(),
+        &asset,
+        &collection,
+        1,
+        Side::Listing,
+        Some(mint),
+        10_000_000,
+        1000,
+        t,
+        0,
+        0,
     );
     send(&mut svm, &seller, &[&seller], &[ix]).unwrap();
     let fill = fulfill_spl_ix(
-        &buyer.pubkey(), &seller.pubkey(), 1, &asset, &collection, &mint,
-        &buyer_ata, &seller_ata, &[impostor_ata],
+        &buyer.pubkey(),
+        &seller.pubkey(),
+        1,
+        &asset,
+        &collection,
+        &mint,
+        &buyer_ata,
+        &seller_ata,
+        &[impostor_ata],
     );
     let err = send(&mut svm, &buyer, &[&buyer], &[fill]).unwrap_err();
-    assert!(err.contains("Custom(6011)"), "expected CreatorAccountMismatch, got {err}");
+    assert!(
+        err.contains("Custom(6011)"),
+        "expected CreatorAccountMismatch, got {err}"
+    );
 }

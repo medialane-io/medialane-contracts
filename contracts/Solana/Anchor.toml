@@ -5,6 +5,7 @@ resolution = true
 skip-lint = false
 
 [programs.localnet]
+medialane_marketplace = "GBpbZYXuyC1EquzCUag5FrsryeenLHrnFea8LUGb1bRd"
 medialane_collections = "GySG6pSj1H6AsBro16Khb6LxwvTADybGfg3oNDM3dTTn"
 
 [provider]

@@ -126,7 +126,6 @@ pub mod medialane_marketplace {
     pub fn fulfill_order<'info>(ctx: Context<'info, FulfillOrder<'info>>) -> Result<()> {
         let order = &ctx.accounts.order;
         require!(order.payment_mint.is_none(), VenueError::WrongPaymentMint);
-        require!(order.side == Side::Listing, VenueError::WrongPaymentMint);
 
         check_fillable(
             order,
@@ -210,9 +209,7 @@ pub mod medialane_marketplace {
     /// atomically. Royalties as in `fulfill_order`, paid to the creators'
     /// token accounts (remaining accounts, plugin order). Payment settles
     /// before the asset moves.
-    pub fn fulfill_order_spl<'info>(
-        ctx: Context<'info, FulfillOrderSpl<'info>>,
-    ) -> Result<()> {
+    pub fn fulfill_order_spl<'info>(ctx: Context<'info, FulfillOrderSpl<'info>>) -> Result<()> {
         let order = &ctx.accounts.order;
         require!(
             order.payment_mint == Some(ctx.accounts.payment_mint.key()),
@@ -474,7 +471,10 @@ fn royalty_payouts<'info>(
     let mut payouts = Vec::with_capacity(shares.len());
     for (i, (creator, share)) in shares.iter().enumerate() {
         let account = &creator_accounts[i];
-        require!(account.key() == *creator, VenueError::CreatorAccountMismatch);
+        require!(
+            account.key() == *creator,
+            VenueError::CreatorAccountMismatch
+        );
         payouts.push((account.clone(), *share));
     }
     Ok((receiver, total, payouts))

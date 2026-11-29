@@ -1,4 +1,4 @@
-use crate::common::*;
+use super::common::*;
 use medialane_collections::RoyaltyArgs;
 use mpl_core::types::PluginAuthority;
 use solana_sdk::signature::{Keypair, Signer};

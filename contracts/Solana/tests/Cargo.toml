@@ -9,6 +9,7 @@ rust-version.workspace = true
 anchor-lang = "1.1.2"
 anchor-spl = "1.1.2"
 medialane_marketplace = { path = "../programs/medialane-marketplace", features = ["no-entrypoint"] }
+medialane_collections = { path = "../programs/medialane-collections", features = ["no-entrypoint"] }
 mpl-core = "0.12.1"
 litesvm = "0.13.1"
 solana-sdk = "3"

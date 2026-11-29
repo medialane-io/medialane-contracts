@@ -27,8 +27,8 @@ This README does not hardcode addresses, since a redeploy makes any copy stale.
 | [`MDLN`](contracts/MDLN) | Ethereum (Solidity) | ERC-20 | Governance/utility token and vesting for the Medialane DAO, bridged to Starknet via StarkGate. | Live |
 | [`EVM-Marketplace-ERC721`](contracts/EVM-Marketplace-ERC721) | Ethereum + Base (Solidity) | ERC-721 | EVM port of the marketplace venue protocol — EIP-712 signed orders, ERC-2981 royalties, zero fees. | Built, not yet deployed |
 | [`EVM-Marketplace-ERC1155`](contracts/EVM-Marketplace-ERC1155) | Ethereum + Base (Solidity) | ERC-1155 | EVM port with partial fills and per-unit pricing. | Built, not yet deployed |
-| [`Solana-Collections`](contracts/Solana-Collections) | Solana (Rust/Anchor) | Metaplex Core | Creator collections with unique tokens and numbered editions (fixed size or open), immutable metadata. | Built, not yet deployed |
-| [`Solana-Marketplace`](contracts/Solana-Marketplace) | Solana (Rust/Anchor) | Metaplex Core | Solana port of the marketplace venue protocol, settling via Core's transfer-delegate and royalties plugins. | Built, not yet deployed |
+| [`Solana/medialane-collections`](contracts/Solana/programs/medialane-collections) | Solana (Rust/Anchor) | Metaplex Core | Creator collections with unique tokens and numbered editions (fixed size or open), immutable metadata. | Built, not yet deployed |
+| [`Solana/medialane-marketplace`](contracts/Solana/programs/medialane-marketplace) | Solana (Rust/Anchor) | Metaplex Core | Solana port of the marketplace venue protocol, settling via Core's transfer-delegate and royalties plugins. | Built, not yet deployed |
 | [`Soroban-Marketplace`](contracts/Soroban-Marketplace) | Stellar (Soroban) | — | Soroban port of the marketplace venue protocol; any SEP-41 token including native XLM. | Built, not yet deployed |
 
 ## Marketplace protocol
@@ -56,10 +56,9 @@ to, differing only in the token standard and chain-native signing scheme:
 - **Hardened settlement.** Reentrancy guard with a checks-effects-interactions
   ordering (payment before delivery) across every order-lifecycle entrypoint.
 
-The 1155-standard venues (Starknet, EVM, and the underlying model ported to
-Solana/Soroban) add **partial fills** (fill part of an order, leaving the
-remainder open) and **per-unit pricing** (`sale = price_per_unit × quantity`,
-overflow-checked).
+The ERC-1155 venues (Starknet and EVM) add **partial fills** (fill part of an
+order, leaving the remainder open) and **per-unit pricing**
+(`sale = price_per_unit × quantity`, overflow-checked).
 
 ## MediaWallet
 
@@ -107,10 +106,10 @@ forge build
 forge test
 ```
 
-**Solana contract** — [Anchor](https://www.anchor-lang.com/):
+**Solana contracts** — [Anchor](https://www.anchor-lang.com/):
 
 ```bash
-cd contracts/Solana-Marketplace
+cd contracts/Solana
 anchor build
 cargo test
 ```

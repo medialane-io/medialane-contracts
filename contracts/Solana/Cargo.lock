@@ -1853,6 +1853,14 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "0ceec5bc11778974d1bcb055b18002eba7f4b3518b6a0081b3af5f21666da9ad"
 
 [[package]]
+name = "medialane_collections"
+version = "0.1.0"
+dependencies = [
+ "anchor-lang",
+ "mpl-core",
+]
+
+[[package]]
 name = "medialane_marketplace"
 version = "0.1.0"
 dependencies = [
@@ -4630,6 +4638,7 @@ dependencies = [
  "anchor-spl",
  "borsh 1.7.0",
  "litesvm",
+ "medialane_collections",
  "medialane_marketplace",
  "mpl-core",
  "solana-sdk",

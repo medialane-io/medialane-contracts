@@ -27,6 +27,7 @@ This README does not hardcode addresses, since a redeploy makes any copy stale.
 | [`MDLN`](contracts/MDLN) | Ethereum (Solidity) | ERC-20 | Governance/utility token and vesting for the Medialane DAO, bridged to Starknet via StarkGate. | Live |
 | [`EVM-Marketplace-ERC721`](contracts/EVM-Marketplace-ERC721) | Ethereum + Base (Solidity) | ERC-721 | EVM port of the marketplace venue protocol — EIP-712 signed orders, ERC-2981 royalties, zero fees. | Built, not yet deployed |
 | [`EVM-Marketplace-ERC1155`](contracts/EVM-Marketplace-ERC1155) | Ethereum + Base (Solidity) | ERC-1155 | EVM port with partial fills and per-unit pricing. | Built, not yet deployed |
+| [`Solana-Collections`](contracts/Solana-Collections) | Solana (Rust/Anchor) | Metaplex Core | Creator collections with unique tokens and numbered editions (fixed size or open), immutable metadata. | Built, not yet deployed |
 | [`Solana-Marketplace`](contracts/Solana-Marketplace) | Solana (Rust/Anchor) | Metaplex Core | Solana port of the marketplace venue protocol, settling via Core's transfer-delegate and royalties plugins. | Built, not yet deployed |
 | [`Soroban-Marketplace`](contracts/Soroban-Marketplace) | Stellar (Soroban) | — | Soroban port of the marketplace venue protocol; any SEP-41 token including native XLM. | Built, not yet deployed |
 
